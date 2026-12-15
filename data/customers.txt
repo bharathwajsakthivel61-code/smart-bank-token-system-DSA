@@ -1,0 +1,5 @@
+# Smart Bank Token System - customer database
+# account|name|visits|priority
+SB1001|Anita Rao|4|0
+SB1002|Rahul Mehta|2|1
+SB1003|Priya Sharma|7|0

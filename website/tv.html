@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartBank branch TV display - live counters, waiting queue and spoken token announcements.">
+  <title>SmartBank · Branch Queue Display</title>
+  <link rel="stylesheet" href="css/tv.css">
+</head>
+<body class="tv-body">
+  <header class="tv-header">
+    <div class="tv-brand">
+      <div class="tv-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10 12 4l9 6"></path>
+          <path d="M5 10v8M9 10v8M15 10v8M19 10v8"></path>
+          <path d="M3 20h18"></path>
+        </svg>
+      </div>
+      <div class="tv-brand-text">
+        <h1>SmartBank</h1>
+        <p>Main Branch · Counter Hall</p>
+      </div>
+    </div>
+
+    <div class="tv-status">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span class="live-text">Live queue</span>
+      <span class="tv-sep" aria-hidden="true"></span>
+      <span id="lastUpdate">Updated just now</span>
+    </div>
+
+    <div class="tv-clock" aria-label="Current date and time">
+      <span id="tvDate">--</span>
+      <strong id="tvTime">--:--:--</strong>
+    </div>
+
+    <div class="tv-controls">
+      <button class="tv-btn" id="soundBtn" type="button" aria-pressed="true" title="Turn spoken announcements on or off">Sound: On</button>
+      <button class="tv-btn" id="testBtn" type="button" title="Play a sample announcement">Test chime</button>
+      <button class="tv-btn" id="fullscreenBtn" type="button" title="Switch to full screen">Full screen</button>
+      <a class="tv-btn" href="index.html" target="_blank" rel="noopener" title="Open the desk dashboard">Desk</a>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <section class="tv-serving" aria-labelledby="servingHeading">
+      <div class="tv-section-head">
+        <h2 id="servingHeading">Now serving</h2>
+        <span class="tv-pill" id="openCounters">0 of 3 counters open</span>
+      </div>
+      <div class="tv-serving-grid" id="servingGrid" aria-live="polite"></div>
+    </section>
+
+    <aside class="tv-next" aria-labelledby="nextHeading">
+      <div class="tv-section-head">
+        <h2 id="nextHeading">Next in queue</h2>
+        <span class="tv-pill gold" id="waitingCount">0 waiting</span>
+      </div>
+
+      <div class="tv-next-list" id="nextList"></div>
+
+      <div class="tv-next-foot">
+        <div>
+          <span class="tv-foot-label">Priority waiting</span>
+          <strong id="priorityCount">0</strong>
+        </div>
+        <div>
+          <span class="tv-foot-label">Average service</span>
+          <strong id="avgService">--</strong>
+        </div>
+      </div>
+
+      <p class="tv-note">
+        Priority lane: senior citizens, VIP and differently-abled customers.
+      </p>
+    </aside>
+  </main>
+
+  <div class="tv-ticker" aria-label="Branch notices">
+    <span class="ticker-tag">Notice</span>
+    <div class="ticker-window">
+      <div class="ticker-track">
+        <span>Please keep your mobile phones on silent.</span>
+        <span>Senior citizens, VIP and differently-abled customers are served in the priority lane.</span>
+        <span>Keep your passbook and documents ready when your token is called.</span>
+        <span>Please check the counter number and token on this screen before proceeding.</span>
+        <span>Thank you for banking with SmartBank.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="call-overlay" id="callOverlay" aria-hidden="true">
+    <div class="call-card" role="status" aria-live="assertive">
+      <p class="call-kicker">Now serving</p>
+      <div class="call-token" id="callToken">T-000</div>
+      <div class="call-counter" id="callCounter">COUNTER 1</div>
+      <p class="call-customer" id="callCustomer">Customer name</p>
+      <p class="call-service" id="callService">Service</p>
+    </div>
+  </div>
+
+  <div class="sound-gate" id="soundGate">
+    <div class="sound-gate-card">
+      <p class="gate-kicker">Branch announcements</p>
+      <h2>Turn on sound for the TV display?</h2>
+      <p>
+        The screen will chime and announce each token that is called to a
+        counter. Browsers need one click before they allow audio.
+      </p>
+      <div class="gate-actions">
+        <button class="tv-btn primary" id="enableSoundBtn" type="button">Enable sound</button>
+        <button class="tv-btn" id="silentBtn" type="button">Continue without sound</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/tv.js"></script>
+</body>
+</html>

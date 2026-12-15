@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartBank Token System - a complete bank queue dashboard and C data structures project.">
+  <title>SmartBank · Token System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10 12 4l9 6"></path>
+          <path d="M5 10v8M9 10v8M15 10v8M19 10v8"></path>
+          <path d="M3 20h18"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>SmartBank</h1>
+        <p>Token Management System</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Page sections">
+      <a class="nav-link" href="#dashboard">Dashboard</a>
+      <a class="nav-link" href="#queues">Queues</a>
+      <a class="nav-link" href="#register">Register</a>
+      <a class="nav-link" href="#reports">Reports</a>
+      <a class="nav-link" href="#about">About</a>
+      <a class="nav-link tv-link" href="tv.html" target="_blank" rel="noopener">TV board ↗</a>
+    </nav>
+
+    <div class="top-actions">
+      <div class="clock" aria-label="Current date and time">
+        <span id="clockDate">--</span>
+        <strong id="clockTime">--:--:--</strong>
+      </div>
+      <button class="btn ghost sound-btn" id="soundBtn" type="button" aria-pressed="true" title="Toggle chime and spoken announcements">
+        Sound: On
+      </button>
+      <button class="btn ghost" id="undoBtn" type="button" title="Undo the last call, completion or issued token">
+        Undo
+      </button>
+      <button class="btn ghost" id="resetBtn" type="button" title="Restore the sample demo data">
+        Reset demo
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">C · Data Structures · Visual Demo</p>
+        <h2>One branch. Three counters. Zero confusion.</h2>
+        <p class="hero-copy">
+          Issue a token, route priority customers to the fast lane, call the next
+          token to a counter and watch the queue update live. The same rules are
+          implemented in the C console application included in this project.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#dashboard">Open live desk</a>
+          <a class="btn ghost" href="#reports">View reports</a>
+          <a class="btn ghost" href="tv.html" target="_blank" rel="noopener">Open TV board</a>
+        </div>
+      </div>
+      <div class="hero-chips" aria-label="Data structures used">
+        <span>Circular queue</span>
+        <span>Priority heap</span>
+        <span>Hash table</span>
+        <span>BST</span>
+        <span>Stack</span>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Branch summary">
+      <article class="stat">
+        <span class="stat-label">Now serving</span>
+        <strong id="statServing">0</strong>
+        <span class="stat-sub">across 3 counters</span>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Waiting</span>
+        <strong id="statWaiting">0</strong>
+        <span class="stat-sub" id="statWaitingSub">priority 0 · regular 0</span>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Served today</span>
+        <strong id="statServed">0</strong>
+        <span class="stat-sub">completed services</span>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Average wait</span>
+        <strong id="statAvg">--</strong>
+        <span class="stat-sub">from issue to call</span>
+      </article>
+    </section>
+
+    <section class="section-head" id="dashboard">
+      <div>
+        <p class="eyebrow">Live desk</p>
+        <h2>Run the branch</h2>
+        <p>Issue tokens and manage the three service counters.</p>
+      </div>
+      <a class="btn ghost" href="#reports">View reports</a>
+    </section>
+
+    <section class="layout main-layout">
+      <article class="card issue-card">
+        <header class="card-head">
+          <div>
+            <h2>Issue a token</h2>
+            <p class="card-sub">A new customer joins the queue</p>
+          </div>
+          <span class="pill cyan">Queue · FIFO</span>
+        </header>
+
+        <form id="issueForm" autocomplete="off">
+          <div class="field">
+            <label for="account">Account number</label>
+            <input id="account" name="account" placeholder="SB1001" maxlength="20" required>
+          </div>
+          <div class="field">
+            <label for="name">Customer name</label>
+            <input id="name" name="name" placeholder="e.g. Anita Rao" maxlength="60" required>
+          </div>
+          <div class="field">
+            <label for="service">Service</label>
+            <select id="service" name="service">
+              <option>Cash Deposit</option>
+              <option>Cash Withdrawal</option>
+              <option>Account Opening</option>
+              <option>Loan Enquiry</option>
+              <option>Passbook Update</option>
+              <option>Cheque Clearance</option>
+            </select>
+          </div>
+
+          <label class="check" for="priority">
+            <input type="checkbox" id="priority" name="priority">
+            <span><strong>Priority lane</strong> — senior citizen, VIP or differently-abled customer</span>
+          </label>
+
+          <button class="btn primary block" type="submit">Generate token</button>
+          <p class="hint">Demo record: <code>SB1002</code> is a priority customer. Data stays in your browser.</p>
+        </form>
+      </article>
+
+      <section class="counters" id="counters" aria-label="Service counters">
+        <!-- counter cards are rendered by js/app.js -->
+      </section>
+    </section>
+
+    <section class="section-head" id="queues">
+      <div>
+        <p class="eyebrow">Waiting area</p>
+        <h2>Queue lanes</h2>
+        <p>Priority customers are called before the regular lane.</p>
+      </div>
+      <span class="pill" id="queueSummary">0 waiting</span>
+    </section>
+
+    <section class="layout two">
+      <article class="card queue-card">
+        <header class="card-head">
+          <div>
+            <h2>Priority lane</h2>
+            <p class="card-sub">Max heap · higher priority first</p>
+          </div>
+          <span class="pill gold" id="priorityCount">0 waiting</span>
+        </header>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Token</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Waiting</th>
+              </tr>
+            </thead>
+            <tbody id="priorityBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card queue-card">
+        <header class="card-head">
+          <div>
+            <h2>Regular lane</h2>
+            <p class="card-sub">Circular queue · first in, first out</p>
+          </div>
+          <span class="pill cyan" id="regularCount">0 waiting</span>
+        </header>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Token</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Waiting</th>
+              </tr>
+            </thead>
+            <tbody id="regularBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="section-head" id="register">
+      <div>
+        <p class="eyebrow">All tokens</p>
+        <h2>Token register</h2>
+        <p>Every token issued in this browser session, with its latest status.</p>
+      </div>
+      <div class="head-tools">
+        <select id="registerFilter" class="select-sm" aria-label="Filter token register">
+          <option value="all">All tokens</option>
+          <option value="waiting">Waiting</option>
+          <option value="serving">Serving</option>
+          <option value="served">Served</option>
+        </select>
+        <span class="pill" id="registerCount">0 tokens</span>
+      </div>
+    </section>
+
+    <section class="card register-card">
+      <div class="table-wrap register-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Customer</th>
+              <th>Service</th>
+              <th>Lane</th>
+              <th>Status</th>
+              <th>Time</th>
+              <th>Counter</th>
+            </tr>
+          </thead>
+          <tbody id="registerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-head" id="reports">
+      <div>
+        <p class="eyebrow">Analytics</p>
+        <h2>Branch reports</h2>
+        <p>Live numbers calculated from the current token session.</p>
+      </div>
+      <div class="head-tools">
+        <button class="btn ghost" id="exportBtn" type="button">Export CSV</button>
+        <button class="btn ghost" id="printBtn" type="button">Print</button>
+      </div>
+    </section>
+
+    <section class="stats report-stats" aria-label="Report summary">
+      <article class="stat">
+        <span class="stat-label">Total issued</span>
+        <strong id="repIssued">0</strong>
+        <span class="stat-sub">all tokens</span>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Completed</span>
+        <strong id="repCompleted">0</strong>
+        <span class="stat-sub" id="repCompletedSub">priority 0 · regular 0</span>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Average wait</span>
+        <strong id="repWait">--</strong>
+        <span class="stat-sub">issue to call</span>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Average service</span>
+        <strong id="repService">--</strong>
+        <span class="stat-sub">call to completion</span>
+      </article>
+    </section>
+
+    <section class="layout two">
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Service breakdown</h2>
+            <p class="card-sub">Completed tokens by service type</p>
+          </div>
+          <span class="pill">Completed</span>
+        </header>
+        <div id="serviceBars" class="bar-chart"></div>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Counter performance</h2>
+            <p class="card-sub">Served tokens and average handling time</p>
+          </div>
+          <span class="pill">Counters</span>
+        </header>
+        <div class="counter-report-head">
+          <span>Counter</span>
+          <span>Served</span>
+          <span>Avg service</span>
+        </div>
+        <div id="counterReport" class="counter-report"></div>
+
+        <div class="priority-share">
+          <div class="legend">
+            <span>Priority share of completed tokens</span>
+            <strong id="priorityShare">0%</strong>
+          </div>
+          <div class="share-track">
+            <div class="share-fill" id="priorityShareBar"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card recent-card">
+      <header class="card-head">
+        <div>
+          <h2>Recently completed</h2>
+          <p class="card-sub">The last services handled at the branch</p>
+        </div>
+        <span class="pill" id="recentCount">0 completed</span>
+      </header>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Customer</th>
+              <th>Service</th>
+              <th>Wait</th>
+              <th>Service time</th>
+              <th>Counter</th>
+            </tr>
+          </thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="layout two" id="tools">
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Find a token</h2>
+            <p class="card-sub">Token number, account or customer name</p>
+          </div>
+          <span class="pill">Search</span>
+        </header>
+        <form class="search-form" id="searchForm">
+          <input id="searchInput" placeholder="T-004, SB1002 or Priya" aria-label="Search tokens">
+          <button class="btn primary" type="submit">Search</button>
+        </form>
+        <div id="searchResult" class="search-result" aria-live="polite">
+          <p class="empty">Search by token number, account or customer name.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Activity</h2>
+            <p class="card-sub">Latest branch events</p>
+          </div>
+          <span class="pill">Live log</span>
+        </header>
+        <ul class="activity" id="activityList"></ul>
+      </article>
+    </section>
+
+    <section class="card tv-cta">
+      <div class="tv-cta-copy">
+        <p class="eyebrow">Large screen</p>
+        <h2>Branch TV display with sound</h2>
+        <p>
+          Open the TV board on a second monitor or in full screen. It mirrors
+          this queue, shows the three counters, and announces every called token
+          with a chime and a spoken “please proceed to counter” message.
+        </p>
+      </div>
+      <div class="tv-cta-actions">
+        <a class="btn primary" href="tv.html" target="_blank" rel="noopener">Launch TV board</a>
+        <span class="hint">Sound starts after the first click (browser rule).</span>
+      </div>
+    </section>
+
+    <section class="section-head" id="about">
+      <div>
+        <p class="eyebrow">Project</p>
+        <h2>How the website fits the C project</h2>
+        <p>A visual front end for the same branch rules implemented in C.</p>
+      </div>
+    </section>
+
+    <section class="feature-grid">
+      <article class="feature-card">
+        <span class="feature-icon">01</span>
+        <h3>Circular queue</h3>
+        <p>The regular lane is a FIFO queue. New tokens join the back; the oldest waiting token is called first.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon">02</span>
+        <h3>Priority heap</h3>
+        <p>Priority customers are served before regular customers. Equal priority tokens keep their arrival order.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon">03</span>
+        <h3>Hash table</h3>
+        <p>Account numbers identify customers. The C version uses a chained hash table for fast lookup and visit history.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon">04</span>
+        <h3>Binary search tree</h3>
+        <p>Completed tokens are archived in a BST so reports can be produced in sorted token order.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon">05</span>
+        <h3>Stack</h3>
+        <p>Every call, completion and issue is reversible. The Undo button pops the last action from the stack.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon">06</span>
+        <h3>Live estimates</h3>
+        <p>Waiting times and the average service time are calculated from real timestamps in the current session.</p>
+      </article>
+    </section>
+
+    <section class="layout two about-grid">
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Run the C console app</h2>
+            <p class="card-sub">The actual DSA implementation</p>
+          </div>
+          <span class="pill cyan">C11</span>
+        </header>
+        <ol class="run-steps">
+          <li>Extract the project ZIP and open the folder in VS Code.</li>
+          <li>Press <code>Ctrl + Shift + B</code> to build with GCC.</li>
+          <li>Open the task menu and choose <strong>Run SmartBank (Console)</strong>.</li>
+          <li>Use menu options 1–9 to issue, call and complete tokens.</li>
+        </ol>
+        <p class="hint">The C app is in <code>src/</code>. The Visual Studio solution is also included.</p>
+      </article>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <h2>Website files</h2>
+            <p class="card-sub">Plain HTML, CSS and JavaScript</p>
+          </div>
+          <span class="pill">No build step</span>
+        </header>
+        <pre class="code-block">website/
+├── index.html        desk dashboard
+├── tv.html           branch TV display
+├── css/
+│   ├── style.css
+│   └── tv.css
+└── js/
+    ├── store.js      shared queue state
+    ├── sound.js      chime + speech
+    ├── app.js        dashboard logic
+    └── tv.js         TV display logic</pre>
+        <p class="hint">All changes are stored in your browser with <code>localStorage</code>. Use <strong>Reset demo</strong> to restore the sample branch.</p>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <p>
+        <strong>SmartBank Token System</strong> — C console application with a
+        complete browser dashboard. Circular queue, max heap, hash table, binary
+        search tree and stack.
+      </p>
+      <p class="footer-muted">Run the C app from <code>SmartBankTokenSystem.sln</code> or the VS Code build task.</p>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
